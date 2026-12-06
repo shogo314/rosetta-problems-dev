@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import fs from "fs/promises";
 import path from "path";
 import Link from "next/link";
+import atcoderSimilar from "@/data/similar/atcoder.json";
 
 export async function generateStaticParams() {
   const baseDir = path.join(process.cwd(), "data/judge");
@@ -29,7 +30,7 @@ export default async function Page({ params }: { params: Promise<{ judge: string
     const problemList: { id: string; url: string }[] = JSON.parse(problemRaw);
     const themeDir = path.join(process.cwd(), "data/problem");
     const themeFiles = await fs.readdir(themeDir);
-    const linkedProblems = new Set<string>();
+    const linkedProblems = new Set(judge === "atcoder" ? Object.keys(atcoderSimilar) : []);
     for (const filename of themeFiles) {
       if (!filename.endsWith(".json")) continue;
       const theme = JSON.parse(await fs.readFile(path.join(themeDir, filename), "utf-8"));

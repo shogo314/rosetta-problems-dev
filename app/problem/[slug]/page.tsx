@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
+import SimilarProblems from "@/app/components/SimilarProblems";
 
 export async function generateStaticParams() {
   const dir = path.join(process.cwd(), "data/problem");
@@ -81,6 +82,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             return null;
           })}
         </ul>
+        <SimilarProblems sources={problem.sources} />
       </div>
     );
   } catch (e) {

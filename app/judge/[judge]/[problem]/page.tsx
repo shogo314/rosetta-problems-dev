@@ -8,13 +8,15 @@ import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
+import SimilarProblems from "@/app/components/SimilarProblems";
+import atcoderSimilar from "@/data/similar/atcoder.json";
 
 export async function generateStaticParams() {
   const problemDir = path.join(process.cwd(), "data/problem");
   const problemFiles = await fs.readdir(problemDir);
 
-  const seen = new Set<string>();
-  const params: { judge: string; problem: string }[] = [];
+  const params = Object.keys(atcoderSimilar).map((problem) => ({ judge: "atcoder", problem }));
+  const seen = new Set(params.map(({ judge, problem }) => `${judge}/${problem}`));
 
   for (const filename of problemFiles) {
     if (!filename.endsWith(".json")) continue;
@@ -110,6 +112,7 @@ export default async function Page({ params }: { params: Promise<{ judge: string
             </ul>
           </>
         )}
+        <SimilarProblems sources={[{ judge, problem }]} />
       </div>
     );
   } catch {
