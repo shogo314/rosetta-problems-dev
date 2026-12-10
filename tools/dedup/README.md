@@ -2,6 +2,12 @@
 
 AWC0001〜AWC0100 を問題 ID で選び、`~/procon-statements` の AtCoder HTML から本文を読みます。既存テーマに範囲内の出典が複数ある場合、そのうち一問を検索に使い、残りのいずれかが何位に出るかを測ります。報告の件数はテーマと検索問題の組を単位とします。テーマが共通でも厳密な出題条件は異なる場合があります。
 
+前処理結果はこのリポジトリの Git 管理外にある `.cache/dedup/atcoder/<問題ID>.embedding-input.json` に保存します。`text` はトークン化前の入力で、`sha256` はその UTF-8 バイト列のハッシュです。同じ出力は再実行時に書き換えません。ベクトルを生成せず前処理結果だけ更新するには、次のコマンドを実行します。
+
+```sh
+python3 tools/dedup/awc_pilot.py --prepare-only
+```
+
 Python 環境に `beautifulsoup4`、`numpy`、`onnxruntime`、`tokenizers` が必要です。[BGE-M3 ONNX int8](https://huggingface.co/gpahal/bge-m3-onnx-int8/tree/2b34e84) の `model_quantized.onnx` と `tokenizer.json` を同じローカルディレクトリに配置します。
 
 ```sh

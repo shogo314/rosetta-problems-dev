@@ -1,8 +1,10 @@
 """Measure local embedding retrieval on the first 100 AtCoder Weekday Contests."""
 
 import argparse
+import hashlib
 import json
 import re
+import tempfile
 import time
 from collections import Counter
 from pathlib import Path
@@ -11,12 +13,33 @@ import numpy as np
 from bs4 import BeautifulSoup
 
 REPO = Path(__file__).resolve().parents[2]
+PREPARED_DIR = REPO / ".cache/dedup/atcoder"
 AWC_ID = re.compile(r"awc(?:00(?:0[1-9]|[1-9][0-9])|0100)_[a-z0-9]+")
 MAX_TOKENS = 2048
 BATCH_SIZE = 8
 
 
-def read_corpus(cache):
+def save_embedding_input(path, text):
+    data = json.dumps(
+        {"sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), "text": text},
+        ensure_ascii=False,
+        indent=2,
+    ) + "\n"
+    if path.exists() and path.read_text(encoding="utf-8") == data:
+        return
+    with tempfile.NamedTemporaryFile(
+        dir=path.parent, encoding="utf-8", mode="w", delete=False,
+    ) as temporary:
+        temporary_path = Path(temporary.name)
+        try:
+            temporary.write(data)
+            temporary.close()
+            temporary_path.replace(path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+
+
+def read_corpus(cache, *, save_prepared=False):
     metadata = json.loads((REPO / "data/judge/atcoder/problem.json").read_text())
     ids = sorted(row["id"] for row in metadata if AWC_ID.fullmatch(row["id"]))
     pages = {
@@ -24,11 +47,14 @@ def read_corpus(cache):
         for page in sorted((cache / "atcoder/problems").rglob("*.html"))
         if AWC_ID.fullmatch(page.stem)
     }
+    if save_prepared:
+        PREPARED_DIR.mkdir(parents=True, exist_ok=True)
     texts = []
     for problem in ids:
         if problem not in pages:
             raise ValueError(f"問題文キャッシュがありません: {problem}")
-        soup = BeautifulSoup(pages[problem].read_text(), "html.parser")
+        page = pages[problem]
+        soup = BeautifulSoup(page.read_text(), "html.parser")
         statement = soup.select_one("#task-statement .lang-ja") or soup.select_one(
             "#task-statement"
         )
@@ -44,6 +70,8 @@ def read_corpus(cache):
         text = "\n".join(sections)
         if not text:
             raise ValueError(f"問題文が空です: {problem}")
+        if save_prepared:
+            save_embedding_input(PREPARED_DIR / f"{problem}.embedding-input.json", text)
         texts.append(text)
     return ids, texts
 
@@ -124,13 +152,23 @@ def evaluate(ids, groups, vectors):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=Path.home() / "procon-statements")
-    parser.add_argument("--model", required=True, type=Path)
-    parser.add_argument("--report", required=True, type=Path)
+    parser.add_argument("--model", type=Path)
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--prepare-only", action="store_true", help="前処理結果のみ保存")
     parser.add_argument("--recommendations", type=Path)
     parser.add_argument("--threads", default=8, type=int)
     args = parser.parse_args()
 
-    ids, texts = read_corpus(args.cache)
+    if args.prepare_only:
+        if args.recommendations is not None or args.report is not None:
+            parser.error("--prepare-only は --recommendations や --report と併用できません")
+    elif args.model is None or args.report is None:
+        parser.error("ベクトル生成には --model と --report が必要です")
+
+    ids, texts = read_corpus(args.cache, save_prepared=True)
+    if args.prepare_only:
+        print(f"{len(ids)} 問の前処理結果を保存しました")
+        return
     groups = read_themes(ids)
     print(f"{len(ids)} 問、複数出典のある {len(groups)} テーマ", flush=True)
     vectors, seconds, truncated = encode(texts, args.model, args.threads)

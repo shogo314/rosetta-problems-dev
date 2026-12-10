@@ -40,6 +40,11 @@ export default function SimilarProblems({ sources }: { sources: readonly Source[
           </li>
         ))}
       </ul>
+      <p className="mt-2 text-sm">
+        <Link href="/similarity" className="text-blue-600 underline">
+          類似度の計算と候補の選び方
+        </Link>
+      </p>
     </section>
   );
 }

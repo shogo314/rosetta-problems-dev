@@ -42,6 +42,7 @@ next-env.d.ts
 
 # Python
 __pycache__
+/.cache/dedup/
 
 # local scripts
 /scripts
