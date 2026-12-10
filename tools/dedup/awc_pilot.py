@@ -1,4 +1,4 @@
-"""Measure local embedding retrieval on the first 100 AtCoder Weekday Contests."""
+"""Measure local embedding retrieval on the first 200 AtCoder Weekday Contests."""
 
 import argparse
 import hashlib
@@ -8,20 +8,28 @@ import tempfile
 import time
 from collections import Counter
 from pathlib import Path
+from zipfile import BadZipFile
 
 import numpy as np
 from bs4 import BeautifulSoup
 
 REPO = Path(__file__).resolve().parents[2]
 PREPARED_DIR = REPO / ".cache/dedup/atcoder"
-AWC_ID = re.compile(r"awc(?:00(?:0[1-9]|[1-9][0-9])|0100)_[a-z0-9]+")
+VECTOR_CACHE = PREPARED_DIR / "vectors.npz"
+AWC_ID = re.compile(r"awc(?:00(?:0[1-9]|[1-9][0-9])|01[0-9]{2}|0200)_[a-z0-9]+")
 MAX_TOKENS = 2048
 BATCH_SIZE = 8
+# Increment when the tokenization or dense vector normalization changes.
+ENCODER_VERSION = 1
+
+
+def text_digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def save_embedding_input(path, text):
     data = json.dumps(
-        {"sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), "text": text},
+        {"sha256": text_digest(text), "text": text},
         ensure_ascii=False,
         indent=2,
     ) + "\n"
@@ -114,8 +122,7 @@ def encode(texts, model, threads):
         }
         return session.run([dense], {name: inputs[name] for name in names})[0]
 
-    started = time.perf_counter()
-    lengths = [len(item.ids) for item in tokenizer.encode_batch(texts)]
+    lengths = np.array([len(item.ids) for item in tokenizer.encode_batch(texts)])
     tokenizer.enable_truncation(max_length=MAX_TOKENS)
     tokenizer.enable_padding(pad_id=tokenizer.token_to_id("<pad>"), pad_token="<pad>")
     order = sorted(range(len(texts)), key=lengths.__getitem__)
@@ -123,10 +130,66 @@ def encode(texts, model, threads):
     for start in range(0, len(order), BATCH_SIZE):
         batch = [texts[i] for i in order[start:start + BATCH_SIZE]]
         batches.append(infer(tokenizer.encode_batch(batch)))
-    elapsed = time.perf_counter() - started
     embeddings = np.concatenate(batches)[np.argsort(order)]
     embeddings /= np.linalg.norm(embeddings, axis=1, keepdims=True)
-    return embeddings, elapsed, sum(length > MAX_TOKENS for length in lengths)
+    return embeddings, lengths > MAX_TOKENS
+
+
+def encoder_key(model):
+    files = ("model_quantized.onnx", "tokenizer.json")
+    digests = []
+    for filename in files:
+        with (model / filename).open("rb") as file:
+            digests.append(hashlib.file_digest(file, "sha256").hexdigest())
+    settings = [ENCODER_VERSION, MAX_TOKENS, BATCH_SIZE, *digests]
+    return text_digest(json.dumps(settings))
+
+
+def load_vectors(path, key):
+    try:
+        with np.load(path, allow_pickle=False) as data:
+            if data["encoder"].item() == key:
+                return {
+                    digest: (vector, truncated)
+                    for digest, vector, truncated in zip(
+                        data["hashes"].tolist(), data["vectors"], data["truncated"], strict=True
+                    )
+                }
+    except (OSError, EOFError, ValueError, KeyError, BadZipFile):
+        # The cache can be rebuilt from the problem statements.
+        pass
+    return {}
+
+
+def save_vectors(path, key, hashes, vectors, truncated):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+        temporary_path = Path(temporary.name)
+        try:
+            np.savez(temporary, encoder=key, hashes=hashes, vectors=vectors, truncated=truncated)
+            temporary.close()
+            temporary_path.replace(path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+
+
+def encode_cached(texts, model, threads, path):
+    key = encoder_key(model)
+    hashes = [text_digest(text) for text in texts]
+    cached = load_vectors(path, key)
+    missing = {
+        digest: text for digest, text in zip(hashes, texts, strict=True)
+        if digest not in cached
+    }
+    if missing:
+        vectors, truncated = encode(list(missing.values()), model, threads)
+        for digest, vector, flag in zip(missing, vectors, truncated, strict=True):
+            cached[digest] = (vector, flag)
+    rows = [cached[digest] for digest in hashes]
+    vectors = np.stack([vector for vector, _ in rows])
+    truncated = np.array([flag for _, flag in rows], dtype=bool)
+    if missing:
+        save_vectors(path, key, hashes, vectors, truncated)
+    return vectors, int(truncated.sum()), len(missing)
 
 
 def evaluate(ids, groups, vectors):
@@ -171,11 +234,14 @@ def main():
         return
     groups = read_themes(ids)
     print(f"{len(ids)} 問、複数出典のある {len(groups)} テーマ", flush=True)
-    vectors, seconds, truncated = encode(texts, args.model, args.threads)
+    started = time.perf_counter()
+    vectors, truncated, encoded = encode_cached(texts, args.model, args.threads, VECTOR_CACHE)
+    seconds = time.perf_counter() - started
     queries, neighbors = evaluate(ids, groups, vectors)
     report = {
         "problems": len(ids), "themes": len(groups), "queries": len(queries),
-        "seconds": seconds, "problems_per_second": len(ids) / seconds,
+        "seconds": seconds, "problems_per_second": encoded / seconds,
+        "encoded": encoded, "reused": len(ids) - encoded,
         "truncated": truncated, "max_tokens": MAX_TOKENS, "threads": args.threads,
         "hits": {k: sum(row["rank"] <= k for row in queries) for k in (1, 5, 10, 20)},
         "first_match_ranks": dict(sorted(Counter(row["rank"] for row in queries).items())),
