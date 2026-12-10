@@ -6,6 +6,10 @@
     {
       "judge": "yosupo",
       "problem": "pow_of_matrix"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "pow_of_matrix"
     }
   ]
 }

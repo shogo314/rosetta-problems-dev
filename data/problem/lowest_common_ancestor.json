@@ -18,6 +18,10 @@
     {
       "judge": "yosupo",
       "problem": "lca"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "lca"
     }
   ]
 }

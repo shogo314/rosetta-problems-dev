@@ -1,0 +1,127 @@
+[
+  {
+    "id": "aplusb",
+    "title": "A + B",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/aplusb"
+  },
+  {
+    "id": "factorize",
+    "title": "Factorize",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/factorize"
+  },
+  {
+    "id": "inv_of_formal_power_series",
+    "title": "Inv of Formal Power Series",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/inv_of_formal_power_series"
+  },
+  {
+    "id": "kth_term_of_linearly_recurrent_sequence",
+    "title": "Kth term of Linearly Recurrent Sequence",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/kth_term_of_linearly_recurrent_sequence"
+  },
+  {
+    "id": "lca",
+    "title": "Lowest Common Ancestor",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/lca"
+  },
+  {
+    "id": "line_add_get_min",
+    "title": "Line Add Get Min",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/line_add_get_min"
+  },
+  {
+    "id": "longest_increasing_subsequence",
+    "title": "Longest Increasing Subsequence",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/longest_increasing_subsequence"
+  },
+  {
+    "id": "matrix_det",
+    "title": "Determinant of Matrix",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/matrix_det"
+  },
+  {
+    "id": "maximum_independent_set",
+    "title": "Maximum Independent Set",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/maximum_independent_set"
+  },
+  {
+    "id": "min_of_mod_of_linear",
+    "title": "Min of Mod of Linear",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/min_of_mod_of_linear"
+  },
+  {
+    "id": "minimum_spanning_tree",
+    "title": "Minimum Spanning Tree",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/minimum_spanning_tree"
+  },
+  {
+    "id": "number_of_subsequences",
+    "title": "Number of Subsequences",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/number_of_subsequences"
+  },
+  {
+    "id": "number_of_substrings",
+    "title": "Number of Substrings",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/number_of_substrings"
+  },
+  {
+    "id": "partition_function",
+    "title": "Partition Function",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/partition_function"
+  },
+  {
+    "id": "point_add_range_sum",
+    "title": "Point Add Range Sum",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/point_add_range_sum"
+  },
+  {
+    "id": "pow_of_matrix",
+    "title": "Pow of Matrix",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/pow_of_matrix"
+  },
+  {
+    "id": "queue_operate_all_composite",
+    "title": "Queue Operate All Composite",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/queue_operate_all_composite"
+  },
+  {
+    "id": "range_affine_range_sum",
+    "title": "Range Affine Range Sum",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/range_affine_range_sum"
+  },
+  {
+    "id": "shortest_path",
+    "title": "Shortest Path",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/shortest_path"
+  },
+  {
+    "id": "static_range_sum",
+    "title": "Static Range Sum",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/static_range_sum"
+  },
+  {
+    "id": "staticrmq",
+    "title": "Static RMQ",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/staticrmq"
+  },
+  {
+    "id": "stirling_number_of_the_second_kind",
+    "title": "Stirling Number of the Second Kind",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/stirling_number_of_the_second_kind"
+  },
+  {
+    "id": "sum_of_floor_of_linear",
+    "title": "Sum of Floor of Linear",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/sum_of_floor_of_linear"
+  },
+  {
+    "id": "unionfind",
+    "title": "Unionfind",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/unionfind"
+  },
+  {
+    "id": "zalgorithm",
+    "title": "Z Algorithm",
+    "url": "https://hiromi-ayase.github.io/local-judge/#/problems/zalgorithm"
+  }
+]

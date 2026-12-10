@@ -26,6 +26,10 @@
     {
       "judge": "yosupo",
       "problem": "minimum_spanning_tree"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "minimum_spanning_tree"
     }
   ]
 }

@@ -6,6 +6,10 @@
     {
       "judge": "yosupo",
       "problem": "kth_term_of_linearly_recurrent_sequence"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "kth_term_of_linearly_recurrent_sequence"
     }
   ]
 }

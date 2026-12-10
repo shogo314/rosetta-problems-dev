@@ -1,0 +1,5 @@
+{
+  "slug": "local-judge",
+  "name": "Local Judge",
+  "description": "Library Checker から選ばれた問題を、ブラウザ内でコンパイル・採点できるジャッジです。C++17・Rust・Java・Python に対応しています。"
+}

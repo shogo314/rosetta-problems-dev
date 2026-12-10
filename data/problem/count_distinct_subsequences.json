@@ -6,6 +6,10 @@
     {
       "judge": "yosupo",
       "problem": "number_of_subsequences"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "number_of_subsequences"
     }
   ]
 }

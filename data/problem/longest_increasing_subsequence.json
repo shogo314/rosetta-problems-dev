@@ -62,6 +62,10 @@
     {
       "judge": "doj",
       "problem": "601"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "longest_increasing_subsequence"
     }
   ]
 }

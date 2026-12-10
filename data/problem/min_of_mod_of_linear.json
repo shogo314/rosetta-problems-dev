@@ -6,6 +6,10 @@
     {
       "judge": "yosupo",
       "problem": "min_of_mod_of_linear"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "min_of_mod_of_linear"
     }
   ]
 }

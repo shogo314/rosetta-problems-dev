@@ -30,6 +30,10 @@
     {
       "judge": "yosupo",
       "problem": "static_range_sum"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "static_range_sum"
     }
   ]
 }

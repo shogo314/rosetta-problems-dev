@@ -6,6 +6,10 @@
     {
       "judge": "yosupo",
       "problem": "zalgorithm"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "zalgorithm"
     }
   ]
 }

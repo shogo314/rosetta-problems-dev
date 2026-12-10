@@ -6,6 +6,10 @@
     {
       "judge": "yosupo",
       "problem": "sum_of_floor_of_linear"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "sum_of_floor_of_linear"
     }
   ]
 }

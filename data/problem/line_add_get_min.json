@@ -10,6 +10,10 @@
     {
       "judge": "doj",
       "problem": "332"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "line_add_get_min"
     }
   ]
 }

@@ -18,6 +18,10 @@
     {
       "judge": "yosupo",
       "problem": "sparse_matrix_det"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "matrix_det"
     }
   ]
 }

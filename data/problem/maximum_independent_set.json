@@ -6,6 +6,10 @@
     {
       "judge": "yosupo",
       "problem": "maximum_independent_set"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "maximum_independent_set"
     }
   ]
 }

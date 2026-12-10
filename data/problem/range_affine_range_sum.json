@@ -10,6 +10,10 @@
     {
       "judge": "yosupo",
       "problem": "range_affine_range_sum_large_array"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "range_affine_range_sum"
     }
   ]
 }

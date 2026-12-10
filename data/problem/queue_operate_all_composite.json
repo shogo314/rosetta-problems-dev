@@ -6,6 +6,10 @@
     {
       "judge": "yosupo",
       "problem": "queue_operate_all_composite"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "queue_operate_all_composite"
     }
   ]
 }

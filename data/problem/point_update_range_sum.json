@@ -26,6 +26,10 @@
     {
       "judge": "yosupo",
       "problem": "point_add_range_sum"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "point_add_range_sum"
     }
   ]
 }

@@ -18,6 +18,10 @@
     {
       "judge": "yosupo",
       "problem": "stirling_number_of_the_second_kind_small_p_large_n"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "stirling_number_of_the_second_kind"
     }
   ]
 }

@@ -78,6 +78,10 @@
     {
       "judge": "yosupo",
       "problem": "shortest_path"
+    },
+    {
+      "judge": "local-judge",
+      "problem": "shortest_path"
     }
   ]
 }
