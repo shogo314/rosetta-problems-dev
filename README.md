@@ -15,7 +15,7 @@ http://localhost:3000 を開いて確認できます。問題データの構成�
 
 ## Cloudflare Pages へのデプロイ
 
-icpc-replay と同じく、Next.js の静的出力を Cloudflare Pages に配信します。`npm run build` で `out/` に全ページを生成するため、本番環境に Next.js サーバーは不要です。データの更新は再ビルド時に反映されます。テーマに対応する問題と類題索引に含まれる問題はサイト内ページを生成し、それ以外はジャッジの一覧から公式ページへ直接リンクします。類題索引の更新手順は [AWC の既出テーマ検索の試行](tools/dedup/README.md) を参照してください。
+icpc-replay と同じく、Next.js の静的出力を Cloudflare Pages に配信します。`npm run build` で `out/` に全ページを生成するため、本番環境に Next.js サーバーは不要です。データの更新は再ビルド時に反映されます。テーマに対応する問題と類題索引に含まれる問題はサイト内ページを生成し、それ以外はジャッジの一覧から公式ページへ直接リンクします。類題索引の更新手順は [AtCoder と Library Checker の類題索引](tools/dedup/README.md) を参照してください。
 
 Cloudflare ダッシュボードの **Workers & Pages → Create application → Pages → Import an existing Git repository** から `shogo314/rosetta-problems-dev` を接続します。
 

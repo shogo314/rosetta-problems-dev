@@ -1,13 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { similarProblemPages } from "@/app/lib/similarProblems";
 
 export const metadata: Metadata = {
   title: "「似た問題」の選び方 | Rosetta Problems",
-  description: "競技プログラミングの問題文をベクトル化し、コサイン類似度で候補を選ぶ方法を説明します。",
+  description: "競技プログラミングの問題概要をベクトル化し、コサイン類似度で候補を選ぶ方法を説明します。",
 };
 
 const heading = "text-xl font-semibold";
 const link = "text-blue-600 underline";
+const abcCount = similarProblemPages.filter(({ judge, problem }) =>
+  judge === "atcoder" && /^(abc|arc)/.test(problem)
+).length;
+const awcCount = similarProblemPages.filter(({ judge, problem }) =>
+  judge === "atcoder" && problem.startsWith("awc")
+).length;
+const pastCount = similarProblemPages.filter(({ judge, problem }) =>
+  judge === "atcoder" && problem.startsWith("past")
+).length;
+const aojCount = similarProblemPages.filter(({ judge }) => judge === "aoj").length;
+const dojCount = similarProblemPages.filter(({ judge }) => judge === "doj").length;
+const samcodingCount = similarProblemPages.filter(({ judge }) => judge === "samcoding").length;
+const shareOjCount = similarProblemPages.filter(({ judge }) => judge === "share-oj").length;
 
 export default function SimilarityPage() {
   return (
@@ -15,21 +29,29 @@ export default function SimilarityPage() {
       <header className="space-y-3">
         <h1 className="text-2xl font-bold">「似た問題」の選び方</h1>
         <p>
-          問題文を BGE-M3 でベクトル化し、文章の内容が近い候補を問題ページに最大5件表示します。
-          現在の比較対象は AtCoder Weekday Contest の AWC0001〜AWC0200、全1,029問です。
+          自動生成した問題の概要を BGE-M3 でベクトル化し、文章の内容が近い候補を問題ページに最大5件表示します。
+          比較対象は AtCoder Beginner Contest（ABC）の本文取得済み{abcCount.toLocaleString("ja-JP")}問、
+          AtCoder Weekday Contest の AWC0001〜AWC0221 の本文取得済み{awcCount.toLocaleString("ja-JP")}問、
+          アルゴリズム実技検定（PAST）の本文取得済み{pastCount.toLocaleString("ja-JP")}問、
+          Aizu Online Judge（AOJ）の本文取得済み{aojCount.toLocaleString("ja-JP")}問、
+          DOJ のページから本文を抽出できた{dojCount.toLocaleString("ja-JP")}問、
+          SamCoding の公開 sitemap に載っている{samcodingCount.toLocaleString("ja-JP")}問、
+          {shareOjCount > 0 && `ShareOJ の本文取得済み${shareOjCount.toLocaleString("ja-JP")}問、`}
+          Library Checker の公式一覧に載っている236問です。
         </p>
       </header>
 
       <section className="space-y-2">
         <h2 className={heading}>ベクトル化に使う文章</h2>
         <p>
-          AtCoder の問題ページから日本語の問題文を優先して取り出し、制約・入力形式・出力形式と合わせて
-          ひとつのテキストにします。HTML のタグと入出力例は外し、見出し、数式の表記、物語の設定は残します。
-          LLM による概要は現在の索引の入力に含まれていません。
+          各ジャッジの問題文から、Qwen3-8B で日本語の概要を生成します。
+          入力として与えられるもの、初期状態、操作のルール、求めるものを残し、
+          物語や入出力の書式などを省くよう指示しています。索引には個別問題ページに掲載する概要を使います。
+          生成時に条件が抜けたり変わったりすることがあるため、正確な条件は公式の問題文で確認してください。
         </p>
         <p>
-          入力は1問あたり先頭2,048トークンまで使います。
-          前処理済みのテキストと、その UTF-8 バイト列から計算した SHA-256 はローカルに保存します。
+          入力は1問あたり先頭4,096トークンまで使います。
+          ベクトルを再利用できるよう、概要の SHA-256 とベクトルをローカルに保存します。
           ハッシュは入力が同じかを確認するための値です。
         </p>
       </section>
@@ -72,9 +94,8 @@ export default function SimilarityPage() {
           似た文章でも、比較条件や負数の扱いで解法が変わります。
         </p>
         <p>
-          AWC0001〜AWC0100 を対象にした初回の検証では、既存の19テーマから55問を一つずつ検索し、
-          同じテーマの別問題が上位5件に入ったのは27問、上位20件に入ったのは40問でした。
-          この件数は、既存テーマに属する候補を見つけられた範囲を示します。
+          5,817問を候補にした検証では、既知の類題が上位5件に入ったのは、30問中、前処理済みの原文で1問、
+          概要で11問、両方の順位を同じ重みで統合した場合は6問でした。
         </p>
       </section>
     </article>

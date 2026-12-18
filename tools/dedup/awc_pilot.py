@@ -1,23 +1,33 @@
-"""Measure local embedding retrieval on the first 200 AtCoder Weekday Contests."""
+"""Generate similar problems from cached competitive programming statements."""
 
 import argparse
 import hashlib
 import json
 import re
+import subprocess
 import tempfile
 import time
+import tomllib
+import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 from zipfile import BadZipFile
 
 import numpy as np
 from bs4 import BeautifulSoup
+from bs4.element import NavigableString, Tag
+if __package__:
+    from .abc_catalog import abc_pairs
+else:
+    from abc_catalog import abc_pairs
 
 REPO = Path(__file__).resolve().parents[2]
-PREPARED_DIR = REPO / ".cache/dedup/atcoder"
+PREPARED_DIR = REPO / ".cache/dedup"
 VECTOR_CACHE = PREPARED_DIR / "vectors.npz"
-AWC_ID = re.compile(r"awc(?:00(?:0[1-9]|[1-9][0-9])|01[0-9]{2}|0200)_[a-z0-9]+")
-MAX_TOKENS = 2048
+AWC_ID = re.compile(r"awc(?:00(?:0[1-9]|[1-9][0-9])|01[0-9]{2}|02(?:[01][0-9]|2[01]))_[a-z0-9]+")
+PAST_ID = re.compile(r"past[0-9]+_[a-z0-9]+")
+MAX_TOKENS = 4096
+PREVIOUS_MAX_TOKENS = 2048
 BATCH_SIZE = 8
 # Increment when the tokenization or dense vector normalization changes.
 ENCODER_VERSION = 1
@@ -47,17 +57,19 @@ def save_embedding_input(path, text):
             temporary_path.unlink(missing_ok=True)
 
 
-def read_corpus(cache, *, save_prepared=False):
+def read_atcoder(cache):
     metadata = json.loads((REPO / "data/judge/atcoder/problem.json").read_text())
-    ids = sorted(row["id"] for row in metadata if AWC_ID.fullmatch(row["id"]))
+    abc = abc_pairs(cache)
+    registered = {row["id"] for row in metadata}
     pages = {
         page.stem: page
         for page in sorted((cache / "atcoder/problems").rglob("*.html"))
-        if AWC_ID.fullmatch(page.stem)
+        if page.stem in registered and (
+            page.stem in abc or AWC_ID.fullmatch(page.stem) or PAST_ID.fullmatch(page.stem)
+        )
     }
-    if save_prepared:
-        PREPARED_DIR.mkdir(parents=True, exist_ok=True)
-    texts = []
+    ids = sorted(pages.keys() | {key for key in registered if AWC_ID.fullmatch(key)})
+    available = {}
     for problem in ids:
         if problem not in pages:
             raise ValueError(f"問題文キャッシュがありません: {problem}")
@@ -66,6 +78,8 @@ def read_corpus(cache, *, save_prepared=False):
         statement = soup.select_one("#task-statement .lang-ja") or soup.select_one(
             "#task-statement"
         )
+        if statement is None and problem in abc and not AWC_ID.fullmatch(problem):
+            continue
         if statement is None:
             raise ValueError(f"問題文を抽出できません: {problem}")
         # Keep the statement and conditions. Sample values can dominate similarities.
@@ -76,12 +90,201 @@ def read_corpus(cache, *, save_prepared=False):
                 continue
             sections.append(section.get_text(" ", strip=True))
         text = "\n".join(sections)
+        if not text and problem in abc and not AWC_ID.fullmatch(problem):
+            continue
         if not text:
             raise ValueError(f"問題文が空です: {problem}")
-        if save_prepared:
-            save_embedding_input(PREPARED_DIR / f"{problem}.embedding-input.json", text)
-        texts.append(text)
+        available[problem] = text
+    return list(available), list(available.values())
+
+
+def read_aoj(cache):
+    registered = {
+        row["id"] for row in json.loads((REPO / "data/judge/aoj/problem.json").read_text())
+    }
+    corpus = {}
+    for page in sorted((cache / "aoj/problems").glob("*.json")):
+        if page.stem not in registered:
+            continue
+        html = json.loads(page.read_text())["html"]
+        soup = BeautifulSoup(html, "html.parser")
+        parts = []
+        sample = False
+        for node in soup.descendants:
+            if isinstance(node, Tag) and re.fullmatch(r"h[1-6]", node.name):
+                heading = node.get_text(" ", strip=True).casefold()
+                sample = "sample" in heading or heading.startswith(("入力例", "出力例", "入出力例", "サンプル"))
+            elif type(node) is NavigableString and not sample and node.strip():
+                parts.append(node.strip())
+        if not parts:
+            raise ValueError(f"問題文を抽出できません: aoj/{page.stem}")
+        corpus[page.stem] = " ".join(parts)
+    return list(corpus), list(corpus.values())
+
+
+def restore_tex(section):
+    for math in section.select(".katex"):
+        annotation = math.find("annotation")
+        if annotation is not None:
+            math.replace_with(f"${annotation.get_text()}$")
+
+
+def read_doj(cache):
+    registered = {
+        row["id"] for row in json.loads((REPO / "data/judge/doj/problem.json").read_text())
+    }
+    corpus = {}
+    for page in sorted((cache / "doj/problems").glob("*.html")):
+        if page.stem not in registered:
+            continue
+        soup = BeautifulSoup(page.read_text(), "html.parser")
+        heading = soup.select_one(".problem-statement-heading-row")
+        if heading is None:
+            continue
+        statement = heading.parent.select_one(".problem-rich-text")
+        if statement is None:
+            continue
+        plain = statement.get_text(" ", strip=True)
+        if not plain or ("ATTACHMENTS" in plain and "다운로드" in plain):
+            continue
+        sections = [statement]
+        for row in heading.parent.parent.select(".problem-section-heading-row"):
+            label = row.find("h2").get_text(strip=True)
+            if label in {"입력", "출력", "제한", "Input", "Output", "Constraints"}:
+                if body := row.parent.select_one(".problem-rich-text"):
+                    sections.append(body)
+        parts = []
+        for section in sections:
+            restore_tex(section)
+            parts.append(section.get_text(" ", strip=True))
+        corpus[page.stem] = "\n".join(parts)
+    return list(corpus), list(corpus.values())
+
+
+def read_shareoj(cache):
+    registered = {
+        row["id"] for row in json.loads((REPO / "data/judge/share-oj/problem.json").read_text())
+    }
+    corpus = {}
+    for page in sorted((cache / "shareoj/problems").glob("*.html")):
+        if page.stem not in registered:
+            continue
+        soup = BeautifulSoup(page.read_text(), "html.parser")
+        statement = soup.select_one(".markdown-body")
+        if statement is None:
+            raise ValueError(f"問題文を抽出できません: share-oj/{page.stem}")
+        restore_tex(statement)
+        parts = []
+        for element in statement.find_all(recursive=False):
+            text = element.get_text(" ", strip=True)
+            if element.name in {"h2", "h3"} and text.startswith(("サンプル", "入出力例", "入力例", "出力例", "Sample", "Example")):
+                break
+            if text:
+                parts.append(text)
+        if not parts:
+            raise ValueError(f"問題文が空です: share-oj/{page.stem}")
+        corpus[page.stem] = "\n".join(parts)
+    return list(corpus), list(corpus.values())
+
+
+def samcoding_paths(cache):
+    root = cache / "samcoding"
+    snapshot = max((root / "list").glob("*-sitemap.xml"))
+    for loc in ET.parse(snapshot).findall(".//{*}loc"):
+        match = re.fullmatch(r"https://samcoding\.uz/problems/(\d+)/([A-Za-z0-9]+)/?", loc.text)
+        if match:
+            contest, index = match.groups()
+            yield f"{contest}_{index}", root / "problems" / contest / f"{index}.html"
+
+
+def read_samcoding(cache):
+    registered = {
+        row["id"] for row in json.loads((REPO / "data/judge/samcoding/problem.json").read_text())
+    }
+    corpus = {}
+    for problem, path in samcoding_paths(cache):
+        if problem not in registered:
+            raise ValueError(f"SamCoding の登録がありません: {problem}")
+        english = path.with_suffix(".en.html")
+        page = english if english.is_file() else path
+        soup = BeautifulSoup(page.read_text(), "html.parser")
+        heading = soup.select_one(".post-text.description h3")
+        if heading is None:
+            raise ValueError(f"問題文を抽出できません: samcoding/{problem}")
+        parts = []
+        for element in heading.next_siblings:
+            if not isinstance(element, Tag):
+                continue
+            text = element.get_text(" ", strip=True)
+            if (element.name == "h4" and text.casefold().startswith(("misol", "example", "sample"))) or (
+                "table-responsive" in element.get("class", [])
+            ):
+                break
+            if text and not text.startswith(("Vaqt limiti:", "Time limit:")):
+                parts.append(text)
+        if not parts:
+            raise ValueError(f"問題文を抽出できません: samcoding/{problem}")
+        corpus[problem] = "\n".join(parts)
+    ids = sorted(corpus)
+    return ids, [corpus[problem] for problem in ids]
+
+
+def read_yosupo(cache):
+    repo = cache / "yosupo/library-checker-problems"
+    categories = tomllib.loads(subprocess.check_output(
+        ["git", "-C", str(repo), "show", "HEAD:categories.toml"], text=True,
+    ))["categories"]
+    ids = sorted({problem for category in categories for problem in category["problems"]})
+    registered = {
+        row["id"] for row in json.loads((REPO / "data/judge/yosupo/problem.json").read_text())
+    }
+    if missing := set(ids) - registered:
+        raise ValueError(f"Library Checker の登録がありません: {', '.join(sorted(missing))}")
+    tasks = {path.parent.name: path for path in repo.glob("*/*/task.md")}
+    headings = {"statement": "問題文", "constraints": "制約", "input": "入力", "output": "出力"}
+    texts = []
+    for problem in ids:
+        task = tasks[problem]
+        params = tomllib.loads(task.with_name("info.toml").read_text()).get("params", {})
+        sections = re.split(r"(?m)^##\s+@\{keyword\.(\w+)\}[ \t]*$", task.read_text())
+        parts = []
+        for section, body in zip(sections[1::2], sections[2::2], strict=True):
+            if section not in headings:
+                continue
+            body = re.sub(r"@\{example\.[^}]+\}", "", body)
+            body = re.sub(
+                r"@\{lang\.(?:ja|en)\}.*?@\{lang\.end\}",
+                japanese_or_english, body, flags=re.S,
+            )
+            body = re.sub(r"@\{param\.(\w+)\}", lambda m: str(params.get(m[1], m[1])), body)
+            body = re.sub(r"@\{keyword\.(\w+)\}", lambda m: headings.get(m[1], m[1]), body)
+            parts.append(f"{headings[section]} {body.strip()}")
+        if not parts:
+            raise ValueError(f"問題文を抽出できません: yosupo/{problem}")
+        texts.append("\n".join(parts))
     return ids, texts
+
+
+def japanese_or_english(match):
+    variants = re.split(r"@\{lang\.(ja|en|end)\}", match[0])
+    languages = dict(zip(variants[1::2], variants[2::2], strict=True))
+    return languages.get("ja", "").strip() or languages.get("en", "").strip()
+
+
+def read_corpus(cache, *, save_prepared=False):
+    corpus = {}
+    for judge, read in (
+        ("atcoder", read_atcoder), ("aoj", read_aoj), ("doj", read_doj),
+        ("samcoding", read_samcoding), ("share-oj", read_shareoj), ("yosupo", read_yosupo),
+    ):
+        ids, texts = read(cache)
+        if save_prepared:
+            directory = PREPARED_DIR / judge
+            directory.mkdir(parents=True, exist_ok=True)
+            for problem, text in zip(ids, texts, strict=True):
+                save_embedding_input(directory / f"{problem}.embedding-input.json", text)
+        corpus.update((f"{judge}/{problem}", text) for problem, text in zip(ids, texts, strict=True))
+    return list(corpus), list(corpus.values())
 
 
 def read_themes(ids):
@@ -90,9 +293,8 @@ def read_themes(ids):
     for path in sorted((REPO / "data/problem").glob("*.json")):
         theme = json.loads(path.read_text())
         problems = {
-            source["problem"] for source in theme["sources"]
-            if source["judge"] == "atcoder" and source["problem"] in corpus
-        }
+            f"{source.get('judge')}/{source.get('problem')}" for source in theme["sources"]
+        } & corpus
         if len(problems) >= 2:
             groups[theme["id"]] = problems
     return groups
@@ -135,13 +337,13 @@ def encode(texts, model, threads):
     return embeddings, lengths > MAX_TOKENS
 
 
-def encoder_key(model):
+def encoder_key(model, max_tokens):
     files = ("model_quantized.onnx", "tokenizer.json")
     digests = []
     for filename in files:
         with (model / filename).open("rb") as file:
             digests.append(hashlib.file_digest(file, "sha256").hexdigest())
-    settings = [ENCODER_VERSION, MAX_TOKENS, BATCH_SIZE, *digests]
+    settings = [ENCODER_VERSION, max_tokens, BATCH_SIZE, *digests]
     return text_digest(json.dumps(settings))
 
 
@@ -173,9 +375,16 @@ def save_vectors(path, key, hashes, vectors, truncated):
 
 
 def encode_cached(texts, model, threads, path):
-    key = encoder_key(model)
+    key = encoder_key(model, MAX_TOKENS)
     hashes = [text_digest(text) for text in texts]
-    cached = load_vectors(path, key)
+    cache_source = path if path.is_file() else path.parent / "atcoder/vectors.npz"
+    cached = load_vectors(cache_source, key)
+    migrated = False
+    if not cached and cache_source.is_file():
+        previous = load_vectors(cache_source, encoder_key(model, PREVIOUS_MAX_TOKENS))
+        # Raising the limit leaves the token sequence of untruncated inputs intact.
+        cached = {digest: row for digest, row in previous.items() if not row[1]}
+        migrated = bool(cached)
     missing = {
         digest: text for digest, text in zip(hashes, texts, strict=True)
         if digest not in cached
@@ -187,7 +396,7 @@ def encode_cached(texts, model, threads, path):
     rows = [cached[digest] for digest in hashes]
     vectors = np.stack([vector for vector, _ in rows])
     truncated = np.array([flag for _, flag in rows], dtype=bool)
-    if missing:
+    if missing or migrated or cache_source != path:
         save_vectors(path, key, hashes, vectors, truncated)
     return vectors, int(truncated.sum()), len(missing)
 
@@ -195,12 +404,14 @@ def encode_cached(texts, model, threads, path):
 def evaluate(ids, groups, vectors):
     similarities = vectors @ vectors.T
     np.fill_diagonal(similarities, -np.inf)
+    queries_with_theme = set().union(*groups.values())
     ranks = {}
     neighbors = {}
     for row, indices in zip(ids, np.argsort(-similarities, axis=1, kind="stable")):
         ranked_ids = [ids[i] for i in indices[:-1]]
         neighbors[row] = ranked_ids[:20]
-        ranks[row] = {candidate: rank for rank, candidate in enumerate(ranked_ids, 1)}
+        if row in queries_with_theme:
+            ranks[row] = {candidate: rank for rank, candidate in enumerate(ranked_ids, 1)}
     queries = []
     for theme, problems in groups.items():
         for query in sorted(problems):

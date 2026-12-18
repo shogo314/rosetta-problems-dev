@@ -9,13 +9,21 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import SimilarProblems from "@/app/components/SimilarProblems";
-import atcoderSimilar from "@/data/similar/atcoder.json";
+import { similarProblemPages } from "@/app/lib/similarProblems";
+
+let overviews: Promise<Partial<Record<string, string>>> | undefined;
+
+function readOverviews() {
+  overviews ??= fs.readFile(path.join(process.cwd(), "data/similar/overviews.json"), "utf-8")
+    .then((content) => JSON.parse(content));
+  return overviews;
+}
 
 export async function generateStaticParams() {
   const problemDir = path.join(process.cwd(), "data/problem");
   const problemFiles = await fs.readdir(problemDir);
 
-  const params = Object.keys(atcoderSimilar).map((problem) => ({ judge: "atcoder", problem }));
+  const params = [...similarProblemPages];
   const seen = new Set(params.map(({ judge, problem }) => `${judge}/${problem}`));
 
   for (const filename of problemFiles) {
@@ -51,6 +59,7 @@ export default async function Page({ params }: { params: Promise<{ judge: string
     const problemData = problems.find((p) => p.id === problem);
 
     if (!problemData) return notFound();
+    const overview = (await readOverviews())[`${judge}/${problem}`];
 
     // ローカル対応問題の探索
     const localProblemDir = path.join(process.cwd(), "data/problem");
@@ -89,8 +98,26 @@ export default async function Page({ params }: { params: Promise<{ judge: string
           target="_blank"
           rel="noopener noreferrer"
         >
-          {problemData.url}
+          公式の問題文
         </a>
+
+        {overview && (
+          <section className="mt-8 max-w-3xl space-y-2" aria-labelledby="problem-overview">
+            <h2 id="problem-overview" className="text-xl font-semibold">問題の概要（自動生成）</h2>
+            <p className="text-sm">正確な条件や入出力は、公式の問題文を確認してください。</p>
+            <div className="space-y-3 whitespace-pre-line break-words leading-relaxed [&_ol]:list-decimal [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_ul]:list-disc [&_ul]:pl-6">
+              <ReactMarkdown
+                remarkPlugins={[remarkMath]}
+                rehypePlugins={[rehypeKatex]}
+                disallowedElements={["a", "img"]}
+                unwrapDisallowed
+                skipHtml
+              >
+                {overview}
+              </ReactMarkdown>
+            </div>
+          </section>
+        )}
 
         {linkedLocalProblems.length > 0 && (
           <>

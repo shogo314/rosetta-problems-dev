@@ -592,5 +592,356 @@
       "contest_id": "37",
       "problem_index": "I"
     }
+  },
+  {
+    "id": "45_A",
+    "title": "Lift yoki zinapoya",
+    "url": "https://samcoding.uz/problems/45/A",
+    "data": {
+      "contest_id": "45",
+      "problem_index": "A"
+    }
+  },
+  {
+    "id": "45_B",
+    "title": "Olovli seriya",
+    "url": "https://samcoding.uz/problems/45/B",
+    "data": {
+      "contest_id": "45",
+      "problem_index": "B"
+    }
+  },
+  {
+    "id": "45_C",
+    "title": "Eski telefon",
+    "url": "https://samcoding.uz/problems/45/C",
+    "data": {
+      "contest_id": "45",
+      "problem_index": "C"
+    }
+  },
+  {
+    "id": "45_D",
+    "title": "Printer navbati",
+    "url": "https://samcoding.uz/problems/45/D",
+    "data": {
+      "contest_id": "45",
+      "problem_index": "D"
+    }
+  },
+  {
+    "id": "45_E",
+    "title": "Gilam naqshi",
+    "url": "https://samcoding.uz/problems/45/E",
+    "data": {
+      "contest_id": "45",
+      "problem_index": "E"
+    }
+  },
+  {
+    "id": "45_F",
+    "title": "Ikki rangli graf",
+    "url": "https://samcoding.uz/problems/45/F",
+    "data": {
+      "contest_id": "45",
+      "problem_index": "F"
+    }
+  },
+  {
+    "id": "45_G",
+    "title": "Ko'chirmaslik uchun",
+    "url": "https://samcoding.uz/problems/45/G",
+    "data": {
+      "contest_id": "45",
+      "problem_index": "G"
+    }
+  },
+  {
+    "id": "49_A",
+    "title": "Qorbobo yordamchilari",
+    "url": "https://samcoding.uz/problems/49/A",
+    "data": {
+      "contest_id": "49",
+      "problem_index": "A"
+    }
+  },
+  {
+    "id": "49_B",
+    "title": "Kitobxon",
+    "url": "https://samcoding.uz/problems/49/B",
+    "data": {
+      "contest_id": "49",
+      "problem_index": "B"
+    }
+  },
+  {
+    "id": "49_C",
+    "title": "Chakra yugurishi",
+    "url": "https://samcoding.uz/problems/49/C",
+    "data": {
+      "contest_id": "49",
+      "problem_index": "C"
+    }
+  },
+  {
+    "id": "49_D",
+    "title": "Marjon shodasi",
+    "url": "https://samcoding.uz/problems/49/D",
+    "data": {
+      "contest_id": "49",
+      "problem_index": "D"
+    }
+  },
+  {
+    "id": "49_E",
+    "title": "Aysbergdagi pingvinlar",
+    "url": "https://samcoding.uz/problems/49/E",
+    "data": {
+      "contest_id": "49",
+      "problem_index": "E"
+    }
+  },
+  {
+    "id": "49_F",
+    "title": "Chumolilar uyasi",
+    "url": "https://samcoding.uz/problems/49/F",
+    "data": {
+      "contest_id": "49",
+      "problem_index": "F"
+    }
+  },
+  {
+    "id": "53_A",
+    "title": "Lamps and Switches",
+    "url": "https://samcoding.uz/problems/53/A",
+    "data": {
+      "contest_id": "53",
+      "problem_index": "A"
+    }
+  },
+  {
+    "id": "53_B",
+    "title": "GPU Queue",
+    "url": "https://samcoding.uz/problems/53/B",
+    "data": {
+      "contest_id": "53",
+      "problem_index": "B"
+    }
+  },
+  {
+    "id": "53_C",
+    "title": "Ice Maze",
+    "url": "https://samcoding.uz/problems/53/C",
+    "data": {
+      "contest_id": "53",
+      "problem_index": "C"
+    }
+  },
+  {
+    "id": "53_D",
+    "title": "Stikerlar albomi",
+    "url": "https://samcoding.uz/problems/53/D",
+    "data": {
+      "contest_id": "53",
+      "problem_index": "D"
+    }
+  },
+  {
+    "id": "53_E",
+    "title": "Javondagi kitoblar",
+    "url": "https://samcoding.uz/problems/53/E",
+    "data": {
+      "contest_id": "53",
+      "problem_index": "E"
+    }
+  },
+  {
+    "id": "57_A",
+    "title": "Quyosh panellari",
+    "url": "https://samcoding.uz/problems/57/A",
+    "data": {
+      "contest_id": "57",
+      "problem_index": "A"
+    }
+  },
+  {
+    "id": "57_B",
+    "title": "G’or tadqiqotchisi",
+    "url": "https://samcoding.uz/problems/57/B",
+    "data": {
+      "contest_id": "57",
+      "problem_index": "B"
+    }
+  },
+  {
+    "id": "57_C",
+    "title": "Kvant o'lchov",
+    "url": "https://samcoding.uz/problems/57/C",
+    "data": {
+      "contest_id": "57",
+      "problem_index": "C"
+    }
+  },
+  {
+    "id": "57_D",
+    "title": "Neyromorf chip",
+    "url": "https://samcoding.uz/problems/57/D",
+    "data": {
+      "contest_id": "57",
+      "problem_index": "D"
+    }
+  },
+  {
+    "id": "57_E",
+    "title": "Parol tekshiruvi",
+    "url": "https://samcoding.uz/problems/57/E",
+    "data": {
+      "contest_id": "57",
+      "problem_index": "E"
+    }
+  },
+  {
+    "id": "57_F",
+    "title": "Robot-skaner",
+    "url": "https://samcoding.uz/problems/57/F",
+    "data": {
+      "contest_id": "57",
+      "problem_index": "F"
+    }
+  },
+  {
+    "id": "57_G",
+    "title": "Chat-modellar marafoni",
+    "url": "https://samcoding.uz/problems/57/G",
+    "data": {
+      "contest_id": "57",
+      "problem_index": "G"
+    }
+  },
+  {
+    "id": "57_H",
+    "title": "Ikki kubitli laboratoriya",
+    "url": "https://samcoding.uz/problems/57/H",
+    "data": {
+      "contest_id": "57",
+      "problem_index": "H"
+    }
+  },
+  {
+    "id": "60_A",
+    "title": "Aylanadagi nuqtalar",
+    "url": "https://samcoding.uz/problems/60/A",
+    "data": {
+      "contest_id": "60",
+      "problem_index": "A"
+    }
+  },
+  {
+    "id": "60_B",
+    "title": "Farzinlar",
+    "url": "https://samcoding.uz/problems/60/B",
+    "data": {
+      "contest_id": "60",
+      "problem_index": "B"
+    }
+  },
+  {
+    "id": "60_C",
+    "title": "Minoraga chiqish",
+    "url": "https://samcoding.uz/problems/60/C",
+    "data": {
+      "contest_id": "60",
+      "problem_index": "C"
+    }
+  },
+  {
+    "id": "60_D",
+    "title": "Tog‘ yo‘li",
+    "url": "https://samcoding.uz/problems/60/D",
+    "data": {
+      "contest_id": "60",
+      "problem_index": "D"
+    }
+  },
+  {
+    "id": "60_E",
+    "title": "Eng foydali davr",
+    "url": "https://samcoding.uz/problems/60/E",
+    "data": {
+      "contest_id": "60",
+      "problem_index": "E"
+    }
+  },
+  {
+    "id": "60_F",
+    "title": "Texnik kun",
+    "url": "https://samcoding.uz/problems/60/F",
+    "data": {
+      "contest_id": "60",
+      "problem_index": "F"
+    }
+  },
+  {
+    "id": "60_G",
+    "title": "Born qoidasi",
+    "url": "https://samcoding.uz/problems/60/G",
+    "data": {
+      "contest_id": "60",
+      "problem_index": "G"
+    }
+  },
+  {
+    "id": "62_A",
+    "title": "Yangi yil soati",
+    "url": "https://samcoding.uz/problems/62/A",
+    "data": {
+      "contest_id": "62",
+      "problem_index": "A"
+    }
+  },
+  {
+    "id": "62_B",
+    "title": "Mushakbozlik",
+    "url": "https://samcoding.uz/problems/62/B",
+    "data": {
+      "contest_id": "62",
+      "problem_index": "B"
+    }
+  },
+  {
+    "id": "62_C",
+    "title": "Ot poygasi",
+    "url": "https://samcoding.uz/problems/62/C",
+    "data": {
+      "contest_id": "62",
+      "problem_index": "C"
+    }
+  },
+  {
+    "id": "62_D",
+    "title": "Archa chiroqlari",
+    "url": "https://samcoding.uz/problems/62/D",
+    "data": {
+      "contest_id": "62",
+      "problem_index": "D"
+    }
+  },
+  {
+    "id": "62_E",
+    "title": "Minoralar kuchi",
+    "url": "https://samcoding.uz/problems/62/E",
+    "data": {
+      "contest_id": "62",
+      "problem_index": "E"
+    }
+  },
+  {
+    "id": "62_F",
+    "title": "Konfet qutilari",
+    "url": "https://samcoding.uz/problems/62/F",
+    "data": {
+      "contest_id": "62",
+      "problem_index": "F"
+    }
   }
 ]

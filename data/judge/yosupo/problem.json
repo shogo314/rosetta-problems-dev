@@ -576,6 +576,14 @@
     }
   },
   {
+    "id": "factorization_of_polynomials",
+    "title": "Factorization of Polynomial (Mod)",
+    "url": "https://judge.yosupo.jp/problem/factorization_of_polynomials",
+    "data": {
+      "timelimit": 10.0
+    }
+  },
+  {
     "id": "factorize",
     "title": "Factorize",
     "url": "https://judge.yosupo.jp/problem/factorize",
@@ -1299,6 +1307,14 @@
     "id": "prefix_substring_lcs",
     "title": "Prefix-Substring LCS",
     "url": "https://judge.yosupo.jp/problem/prefix_substring_lcs",
+    "data": {
+      "timelimit": 5.0
+    }
+  },
+  {
+    "id": "prefix_sum_of_binomial_coefficient",
+    "title": "Prefix Sum of Binomial Coefficient",
+    "url": "https://judge.yosupo.jp/problem/prefix_sum_of_binomial_coefficient",
     "data": {
       "timelimit": 5.0
     }
