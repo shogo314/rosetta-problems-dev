@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import Link from "next/link";
+import Link from "@/app/components/StaticLink";
 
 function FlagIcon({ code }: { code: string | null }) {
   if (!code) return null;

@@ -3,7 +3,7 @@ export const dynamicParams = false;
 import { notFound } from "next/navigation";
 import fs from "fs/promises";
 import path from "path";
-import Link from "next/link";
+import Link from "@/app/components/StaticLink";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";

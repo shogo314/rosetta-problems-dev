@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/components/StaticLink";
 import aojProblems from "@/data/judge/aoj/problem.json";
 import dojProblems from "@/data/judge/doj/problem.json";
 import samcodingProblems from "@/data/judge/samcoding/problem.json";

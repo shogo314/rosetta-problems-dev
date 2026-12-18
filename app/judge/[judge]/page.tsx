@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import fs from "fs/promises";
 import path from "path";
-import Link from "next/link";
+import Link from "@/app/components/StaticLink";
 import { similarProblemPages } from "@/app/lib/similarProblems";
 
 export async function generateStaticParams() {
